@@ -1,0 +1,13 @@
+{
+  "name": "CrisisNet",
+  "description": "A disaster relief coordination platform for tracking supplies, demand, and logistics in real-time across India.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Real-time Inventory Tracking",
+    "Supply vs Demand Analytics",
+    "Logistics Monitoring",
+    "Volunteer Coordination"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "ngo", "volunteer"] },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "skills": { "type": "array" },
+        "availability": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Indian district coordinates",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" }
+      },
+      "required": ["state", "district", "lat", "lng"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Relief supplies tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["food", "water", "medicine", "blankets", "clothing"] },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["available", "low", "critical"] }
+      },
+      "required": ["itemType", "quantity", "state", "district"]
+    },
+    "Logistics": {
+      "title": "Logistics",
+      "description": "Vehicle tracking and movement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "destination": { "type": "string" },
+        "status": { "type": "string", "enum": ["in-transit", "idle", "delivered"] },
+        "eta": { "type": "string", "format": "date-time" },
+        "supplies": { "type": "array" }
+      },
+      "required": ["vehicleId", "status"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Real-time activity feed",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] }
+      },
+      "required": ["message", "timestamp"]
+    },
+    "Demand": {
+      "title": "Demand",
+      "description": "Urgent supply shortage reports from the field",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemType": { "type": "string" },
+        "quantityRequested": { "type": "number" },
+        "urgency": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "description": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in-review", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "state", "district", "urgency", "reporterId"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "locations": {
+      "schema": "Location",
+      "description": "India states and districts data"
+    },
+    "inventory": {
+      "schema": "Inventory",
+      "description": "Supplies inventory tracking"
+    },
+    "logistics": {
+      "schema": "Logistics",
+      "description": "Vehicle tracking data"
+    },
+    "activities": {
+      "schema": "Activity",
+      "description": "Global activity feed"
+    },
+    "demands": {
+      "schema": "Demand",
+      "description": "User reports of supply shortages"
+    }
+  }
+}

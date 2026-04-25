@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isNGO() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ngo'
+      );
+    }
+
+    // --- USERS ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId &&
+        (
+          (incoming().role in ['ngo', 'volunteer']) || 
+          (incoming().email == 'satish1376@gmail.com' && incoming().role == 'admin')
+        ) &&
+        incoming().keys().hasAll(['role', 'email']) &&
+        incoming().email == request.auth.token.email;
+      allow update: if isSignedIn() && (
+        (request.auth.uid == userId && incoming().role == existing().role) || // Can edit self except role
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // --- LOCATIONS ---
+    match /locations/{locId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- INVENTORY ---
+    match /inventory/{itemId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() || isNGO();
+      allow delete: if isAdmin();
+    }
+
+    // --- LOGISTICS ---
+    match /logistics/{tripId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() || isNGO();
+      allow delete: if isAdmin();
+    }
+
+    // --- ACTIVITIES ---
+    match /activities/{actId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn(); // Allow reporting
+      allow update, delete: if isAdmin();
+    }
+
+    // --- DEMANDS ---
+    match /demands/{demandId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && 
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'pending';
+      allow update: if isSignedIn() && (isAdmin() || isNGO() || existing().reporterId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+  }
+}
